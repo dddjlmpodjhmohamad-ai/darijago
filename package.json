@@ -1,0 +1,20 @@
+{
+  "name": "darijago",
+  "version": "1.0.0",
+  "description": "Mobile-first AI translation web app for Moroccan Darija, Arabic, French, and English",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "test": "node --test server/tests/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^5.1.0",
+    "helmet": "^8.1.0"
+  }
+}

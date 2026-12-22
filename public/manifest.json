@@ -1,0 +1,30 @@
+{
+  "name": "DarijaGo — Moroccan Darija Translator",
+  "short_name": "DarijaGo",
+  "description": "Smart natural AI translation between Moroccan Darija, Arabic, French, and English.",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#F4F9F6",
+  "theme_color": "#047857",
+  "icons": [
+    {
+      "src": "/assets/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/assets/logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

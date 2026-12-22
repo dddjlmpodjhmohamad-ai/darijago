@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>DarijaGo — Smart Moroccan Darija Translator</title>
+  <meta name="description" content="Translate naturally between Moroccan Darija, Arabic, French, and English with voice input, text-to-speech, Arabizi script support, and AI accuracy." />
+  <meta name="theme-color" content="#047857" id="metaThemeColor" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="DarijaGo" />
+
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="/assets/logo.svg" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <div class="zellige-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="header-inner">
+        <a href="#translate" class="brand" id="brandLink" aria-label="DarijaGo Home">
+          <img src="/assets/logo.svg" alt="DarijaGo" class="brand-mark" width="36" height="36" />
+          <div class="brand-text">
+            <span class="brand-name">DarijaGo</span>
+            <span class="brand-sub" data-i18n="brandSub">Moroccan Translator</span>
+          </div>
+        </a>
+
+        <nav class="desktop-nav" aria-label="Main navigation">
+          <button type="button" class="nav-tab active" data-view="translate" id="navTranslate">
+            <span data-icon="translate"></span>
+            <span data-i18n="navTranslate">Translate</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="phrasebook" id="navPhrasebook">
+            <span data-icon="book"></span>
+            <span data-i18n="navPhrasebook">Phrasebook</span>
+          </button>
+          <button type="button" class="nav-tab" data-view="history" id="navHistory">
+            <span data-icon="history"></span>
+            <span data-i18n="navHistory">History</span>
+            <span class="nav-badge" id="historyBadge" hidden>0</span>
+          </button>
+        </nav>
+
+        <div class="header-actions">
+          <div class="engine-status" id="engineStatus" title="">
+            <span class="status-dot" id="engineStatusDot"></span>
+            <span id="engineStatusLabel">Local Engine</span>
+          </div>
+
+          <div class="ui-lang-switch" role="group" aria-label="Interface language">
+            <button type="button" class="ui-lang-btn" data-ui-lang="en" id="uiLangEn">EN</button>
+            <button type="button" class="ui-lang-btn" data-ui-lang="fr" id="uiLangFr">FR</button>
+            <button type="button" class="ui-lang-btn" data-ui-lang="ar" id="uiLangAr">عر</button>
+          </div>
+
+          <button type="button" class="icon-btn bordered" id="themeToggleBtn" aria-label="Toggle theme">
+            <span data-icon="moon" id="themeIcon"></span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="app-main">
+      <!-- TRANSLATE VIEW -->
+      <section class="view active" id="viewTranslate" aria-labelledby="mainHeading">
+        <div class="intro-bar">
+          <h1 class="intro-title" id="mainHeading" data-i18n="heroTitle">Translate Moroccan Darija naturally</h1>
+          <p class="intro-desc" data-i18n="heroDesc">Between Darija, Arabic, French, and English — with Arabic script, Arabizi, voice, and pronunciation.</p>
+        </div>
+
+        <!-- Language pair selector -->
+        <div class="lang-toolbar" role="region" aria-label="Language selection">
+          <div class="lang-select-wrap">
+            <select class="lang-select" id="sourceLangSelect" aria-label="Source language">
+              <option value="auto">Auto Detect</option>
+              <option value="darija">Moroccan Darija</option>
+              <option value="arabic">Arabic</option>
+              <option value="french">French</option>
+              <option value="english">English</option>
+            </select>
+            <span class="lang-chevron" data-icon="chevronDown"></span>
+          </div>
+
+          <button type="button" class="swap-btn" id="swapLangBtn" aria-label="Swap languages" title="Swap languages">
+            <span data-icon="swap"></span>
+          </button>
+
+          <div class="lang-select-wrap">
+            <select class="lang-select" id="targetLangSelect" aria-label="Target language">
+              <option value="darija">Moroccan Darija</option>
+              <option value="arabic">Arabic</option>
+              <option value="french">French</option>
+              <option value="english">English</option>
+            </select>
+            <span class="lang-chevron" data-icon="chevronDown"></span>
+          </div>
+        </div>
+
+        <!-- Tone & Darija Script Controls -->
+        <div class="options-row">
+          <div class="segmented-group" role="group" aria-label="Tone selector" id="toneGroup">
+            <span class="group-label" data-i18n="toneLabel">Tone</span>
+            <button type="button" class="seg-btn active" data-tone="natural" id="toneNatural" aria-pressed="true" data-i18n="toneNatural">Natural</button>
+            <button type="button" class="seg-btn" data-tone="casual" id="toneCasual" aria-pressed="false" data-i18n="toneCasual">Casual</button>
+            <button type="button" class="seg-btn" data-tone="polite" id="tonePolite" aria-pressed="false" data-i18n="tonePolite">Polite</button>
+          </div>
+
+          <div class="segmented-group" role="group" aria-label="Darija script selector" id="scriptGroup">
+            <span class="group-label" data-i18n="scriptLabel">Script</span>
+            <button type="button" class="seg-btn active" data-script="both" id="scriptBoth" aria-pressed="true" data-i18n="scriptBoth">Both</button>
+            <button type="button" class="seg-btn" data-script="arabic" id="scriptArabic" aria-pressed="false" data-i18n="scriptArabic">Arabic</button>
+            <button type="button" class="seg-btn" data-script="latin" id="scriptLatin" aria-pressed="false" data-i18n="scriptLatin">Arabizi</button>
+          </div>
+        </div>
+
+        <!-- Dual Translation Panels -->
+        <div class="translator-grid">
+          <!-- Source Panel -->
+          <div class="panel source-panel">
+            <div class="panel-head">
+              <div class="panel-lang-info">
+                <span class="panel-lang-tag" id="sourcePanelLabel">Auto Detect</span>
+                <span class="detected-pill" id="detectedPill" hidden></span>
+              </div>
+              <div class="tool-group">
+                <button type="button" class="icon-btn" id="pasteBtn" aria-label="Paste text" title="Paste">
+                  <span data-icon="paste"></span>
+                </button>
+                <button type="button" class="icon-btn" id="clearBtn" aria-label="Clear text" title="Clear" hidden>
+                  <span data-icon="x"></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="panel-body">
+              <textarea
+                id="sourceInput"
+                class="source-textarea"
+                rows="4"
+                maxlength="2000"
+                placeholder="Type or speak in Darija, Arabic, French, or English..."
+                aria-label="Text to translate"
+              ></textarea>
+            </div>
+
+            <div class="voice-banner" id="voiceBanner" role="status" aria-live="polite">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="voice-waves" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+                <span id="voiceBannerText" data-i18n="listening">Listening...</span>
+              </div>
+              <button type="button" id="stopVoiceBtn" style="font-weight:700;color:inherit;text-decoration:underline;" data-i18n="stop">Stop</button>
+            </div>
+
+            <div class="panel-foot">
+              <div class="tool-group">
+                <button type="button" class="icon-btn" id="micBtn" aria-label="Voice input" title="Voice input">
+                  <span data-icon="mic"></span>
+                </button>
+                <button type="button" class="icon-btn" id="speakSourceBtn" aria-label="Listen to source" title="Listen">
+                  <span data-icon="volume"></span>
+                </button>
+                <span class="char-count" id="charCount" dir="ltr">0 / 2000</span>
+              </div>
+
+              <button type="button" class="translate-btn" id="translateBtn">
+                <span data-icon="spark"></span>
+                <span data-i18n="translateBtn">Translate</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Target Panel -->
+          <div class="panel target-panel">
+            <div class="panel-head">
+              <div class="panel-lang-info">
+                <span class="panel-lang-tag" id="targetPanelLabel">Moroccan Darija</span>
+                <span class="detected-pill" id="engineBadge" hidden></span>
+              </div>
+              <div class="tool-group">
+                <button type="button" class="speed-pill" id="speedToggleBtn" title="Speech speed">1x</button>
+                <button type="button" class="icon-btn favorite" id="favoriteBtn" aria-label="Save translation" title="Favorite" disabled>
+                  <span data-icon="star"></span>
+                </button>
+              </div>
+            </div>
+
+            <div class="panel-body" id="outputBody" aria-live="polite">
+              <p class="output-placeholder" id="outputPlaceholder" data-i18n="outputPlaceholder">Translation will appear here</p>
+
+              <div class="loading-wrap" id="outputLoading" hidden>
+                <div class="skeleton-line"></div>
+                <div class="skeleton-line w-75"></div>
+                <div class="skeleton-line w-45"></div>
+              </div>
+
+              <div id="outputContent" class="output-content" hidden>
+                <div class="output-primary" id="outputPrimary"></div>
+
+                <div class="output-secondary-box" id="outputSecondaryBox" hidden>
+                  <div class="secondary-head">
+                    <span class="secondary-label" id="secondaryLabel">Arabizi</span>
+                    <button type="button" class="icon-btn" id="copySecondaryBtn" style="width:28px;height:28px;" aria-label="Copy alternate script">
+                      <span data-icon="copy"></span>
+                    </button>
+                  </div>
+                  <div class="secondary-text" id="outputSecondary"></div>
+                </div>
+
+                <div class="pronunciation-line" id="pronunciationRow" hidden>
+                  <strong data-i18n="pronLabel">Say</strong>
+                  <span id="pronunciationText"></span>
+                </div>
+
+                <div class="alternatives-row" id="alternativesRow" hidden>
+                  <span class="alt-label" data-i18n="altLabel">Also:</span>
+                  <div id="alternativesList" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+                </div>
+
+                <div class="note-box" id="noteBox" hidden>
+                  <span data-icon="info"></span>
+                  <span id="noteText"></span>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel-foot">
+              <div class="tool-group">
+                <button type="button" class="icon-btn" id="speakTargetBtn" aria-label="Listen to translation" title="Listen" disabled>
+                  <span data-icon="volume"></span>
+                </button>
+                <button type="button" class="icon-btn" id="copyBtn" aria-label="Copy translation" title="Copy" disabled>
+                  <span data-icon="copy"></span>
+                </button>
+                <button type="button" class="icon-btn" id="shareBtn" aria-label="Share translation" title="Share" disabled>
+                  <span data-icon="share"></span>
+                </button>
+              </div>
+
+              <span class="char-count" id="latencyLabel"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick try chips -->
+        <div class="quick-try" id="quickTrySection">
+          <span class="quick-label" data-i18n="quickTryLabel">Try an example</span>
+          <div class="chips-wrap" id="sampleChips"></div>
+        </div>
+
+        <!-- Engine status & auto-translate row -->
+        <div class="engine-note">
+          <div class="engine-note-left">
+            <span class="status-dot" id="footerStatusDot"></span>
+            <span id="footerEngineText"></span>
+          </div>
+          <label class="auto-translate-toggle" for="autoTranslateCheckbox">
+            <span data-i18n="autoTranslate">Auto-translate</span>
+            <input type="checkbox" id="autoTranslateCheckbox" checked />
+            <span class="switch" aria-hidden="true"></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- PHRASEBOOK VIEW -->
+      <section class="view" id="viewPhrasebook" aria-labelledby="phrasebookTitle">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="phrasebookTitle" data-i18n="pbTitle">Moroccan Phrasebook</h2>
+            <p class="section-subtitle" data-i18n="pbSubtitle">Natural everyday Darija expressions for Morocco.</p>
+          </div>
+          <div class="search-box">
+            <span data-icon="search"></span>
+            <input type="search" class="search-input" id="phrasebookSearch" placeholder="Search phrases..." />
+          </div>
+        </div>
+
+        <div class="filter-row" id="phrasebookFilters"></div>
+        <div class="cards-grid" id="phrasebookList"></div>
+      </section>
+
+      <!-- HISTORY VIEW -->
+      <section class="view" id="viewHistory" aria-labelledby="historyTitle">
+        <div class="section-header">
+          <div>
+            <h2 class="section-title" id="historyTitle" data-i18n="histTitle">Translation History</h2>
+            <p class="section-subtitle" data-i18n="histSubtitle">Saved locally on your device for quick offline access.</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;max-width:460px;justify-content:flex-end;">
+            <div class="search-box">
+              <span data-icon="search"></span>
+              <input type="search" class="search-input" id="historySearch" placeholder="Search history..." />
+            </div>
+            <button type="button" class="danger-text-btn" id="clearHistoryBtn" hidden>
+              <span data-icon="trash"></span>
+              <span data-i18n="clearAll">Clear all</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="filter-row">
+          <button type="button" class="filter-chip active" data-hist-filter="all" id="histFilterAll" data-i18n="filterAll">All</button>
+          <button type="button" class="filter-chip" data-hist-filter="favorites" id="histFilterFav" data-i18n="filterFavorites">Favorites</button>
+        </div>
+
+        <div class="cards-grid" id="historyList"></div>
+      </section>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="Mobile navigation">
+      <button type="button" class="bottom-nav-btn active" data-view="translate" id="mobNavTranslate">
+        <span data-icon="translate"></span>
+        <span data-i18n="navTranslate">Translate</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-view="phrasebook" id="mobNavPhrasebook">
+        <span data-icon="book"></span>
+        <span data-i18n="navPhrasebook">Phrasebook</span>
+      </button>
+      <button type="button" class="bottom-nav-btn" data-view="history" id="mobNavHistory">
+        <span data-icon="history"></span>
+        <span data-i18n="navHistory">History</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Share Modal -->
+  <div class="modal-backdrop" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="shareModalTitle" data-i18n="shareTitle">Share translation</h3>
+        <button type="button" class="icon-btn" id="closeShareModal" aria-label="Close">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <div class="share-preview" id="sharePreviewText"></div>
+      <div class="share-actions-grid">
+        <button type="button" class="share-option-btn primary" id="shareCopyBtn">
+          <span data-icon="copy"></span>
+          <span data-i18n="copyText">Copy text</span>
+        </button>
+        <button type="button" class="share-option-btn" id="shareWhatsAppBtn">
+          <span data-icon="whatsapp"></span>
+          <span>WhatsApp</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Clear History Modal -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <h3 class="modal-title" id="confirmModalTitle" data-i18n="confirmClearTitle">Clear history?</h3>
+        <button type="button" class="icon-btn" id="closeConfirmModal" aria-label="Close">
+          <span data-icon="x"></span>
+        </button>
+      </div>
+      <p style="font-size:0.9rem;color:var(--text-secondary);" data-i18n="confirmClearDesc">This will remove all saved translations from this device, including favorites.</p>
+      <div class="share-actions-grid">
+        <button type="button" class="share-option-btn" id="cancelClearBtn" data-i18n="cancel">Cancel</button>
+        <button type="button" class="share-option-btn danger" id="confirmClearBtn" data-i18n="clearAll">Clear all</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
